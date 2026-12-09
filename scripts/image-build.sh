@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # Builds and imports the Base image (ADR-0003): launches a stock
-# images:ubuntu/24.04 build VM, runs scripts/image-install.sh inside it,
-# verifies, stops, publishes as sandbox-base, disposes the build VM.
+# images:ubuntu/24.04 build VM, pushes the per-dependency install scripts
+# (scripts/image/) into it and runs their orchestrator (install.sh), verifies,
+# stops, publishes as sandbox-base, disposes the build VM.
 # Zero host-side dependencies beyond the incus CLI. Rebuilt deliberately
 # and rarely.
 #
@@ -28,8 +29,12 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# Render the placeholders — the committed install script never carries config values.
-sed -e "s/__DOCKER_PIN__/$DOCKER_PIN/g" scripts/image-install.sh > "$TMP/install.sh"
+# Render the placeholders into a copy of every install script — the committed
+# scripts never carry config values.
+mkdir "$TMP/install"
+for f in scripts/image/*.sh; do
+  sed -e "s/__DOCKER_PIN__/$DOCKER_PIN/g" "$f" > "$TMP/install/$(basename "$f")"
+done
 
 incus delete "$BUILD_VM" --force 2>/dev/null || true
 
@@ -48,12 +53,15 @@ until [ "$(incus exec "$BUILD_VM" -- systemctl is-system-running 2>/dev/null || 
   }
 done
 
-echo "» installing docker-ce, node 26, git and the VM user (a few minutes over the network)…"
-if ! incus exec "$BUILD_VM" -- bash -s < "$TMP/install.sh"; then
+echo "» pushing the install scripts and running them (a few minutes over the network)…"
+incus file push -r "$TMP/install" "$BUILD_VM/opt/" \
+  || { echo "could not push the install scripts into the build VM" >&2; trap - EXIT; exit 1; }
+if ! incus exec "$BUILD_VM" -- bash /opt/install/install.sh; then
   echo "install failed inside the build VM — kept for inspection (incus exec $BUILD_VM -- bash)" >&2
   trap - EXIT
   exit 1
 fi
+incus exec "$BUILD_VM" -- rm -rf /opt/install
 
 echo "» verifying"
 DOCKER_VER=$(incus exec "$BUILD_VM" -- docker version --format '{{.Server.Version}}') \
