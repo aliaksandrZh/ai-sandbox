@@ -1,0 +1,27 @@
+{
+  "defaults": {
+    "image": "sandbox",
+    "user": "azh",
+    "cpu": 8,
+    "memory": "12GiB",
+    "disk": "64GiB"
+  },
+  "wall": {
+    "bridge": "incusbr0",
+    "allow_lan": false,
+    "allow_host_ports": []
+  },
+  "build": {
+    "docker_ce_version": null
+  },
+  "vms": {
+    "azh": {
+      "mounts": [
+        {
+          "host": "/home/azh/Documents/Projects/coding-virtual-machine",
+          "vm": "/refs"
+        }
+      ]
+    }
+  }
+}
