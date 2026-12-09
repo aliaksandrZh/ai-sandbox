@@ -14,7 +14,8 @@ azh pi install npm:modern-web-guidance
 azh pi install npm:pi-subagents
 azh pi install npm:pi-web-access
 azh pi install npm:pi-playwright
-azh npx playwright install chromium
+
+azh 'npx -y playwright install chromium </dev/null'
 
 # Engineering skills (vercel-labs/skills CLI, headless): all skills from
 # mattpocock/skills/skills/engineering into ~/.agents/skills/ (Agent Skills
