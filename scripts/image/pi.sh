@@ -13,6 +13,17 @@ azh 'echo "export PATH=/home/azh/.pi/agent/bin:\$PATH" >> /home/azh/.profile'
 azh pi install npm:modern-web-guidance
 azh pi install npm:pi-subagents
 azh pi install npm:pi-web-access
+azh pi install npm:pi-playwright
+azh npx playwright install chromium
+
+# Engineering skills (vercel-labs/skills CLI, headless): all skills from
+# mattpocock/skills/skills/engineering into ~/.agents/skills/ (Agent Skills
+# global path, which pi reads). -g = user-level, -y = skip prompts, npx -y =
+# skip the "install package?" prompt. Requires node >= 22.20 in azh's PATH.
+azh 'npx -y skills@latest add mattpocock/skills/skills/engineering -a pi -g -s "*" -y'
+
+# Angular skills (angular/skills: angular-developer, angular-new-app).
+azh 'npx -y skills@latest add https://github.com/angular/skills -a pi -g -s "*" -y'
 
 # A place for the User's global instructions: <agent-dir>/AGENTS.md. Create the
 # stub only if absent — the file (and everything else in ~/.pi) is the User's.
