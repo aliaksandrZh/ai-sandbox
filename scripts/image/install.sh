@@ -26,4 +26,6 @@ git --version
 sudo -u azh sudo -n true
 systemctl is-enabled --quiet ssh
 sudo -u azh env "XDG_RUNTIME_DIR=/run/user/$(id -u azh)" \
-  systemctl --user is-active --quiet ssh-agent.socket
+  systemctl --user is-active --quiet ssh-agent.service
+[ -S "/run/user/$(id -u azh)/ssh-agent.socket" ] \
+  || { echo "ssh-agent socket is missing" >&2; exit 1; }
