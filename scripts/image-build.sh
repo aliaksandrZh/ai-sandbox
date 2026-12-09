@@ -20,6 +20,7 @@ DOCKER_PIN="$(python3 scripts/cfg.py get build.docker_ce_version '')"
 LAZYGIT_PIN="$(python3 scripts/cfg.py get build.lazygit_version '')"
 NODE_MAJOR="$(python3 scripts/cfg.py get build.node_major_version 26)"
 LAZYDOCKER_PIN="$(python3 scripts/cfg.py get build.lazydocker_version '')"
+YAZI_PIN="$(python3 scripts/cfg.py get build.yazi_version '')"
 
 require_incus
 
@@ -28,7 +29,7 @@ if [ -n "$DOCKER_PIN" ]; then
   echo "$DOCKER_PIN" | grep -qE '^[0-9A-Za-z.+~:-]+$' \
     || die "build.docker_ce_version ('$DOCKER_PIN') contains characters an apt version cannot"
 fi
-for pair in "lazygit_version:$LAZYGIT_PIN" "lazydocker_version:$LAZYDOCKER_PIN"; do
+for pair in "lazygit_version:$LAZYGIT_PIN" "lazydocker_version:$LAZYDOCKER_PIN" "yazi_version:$YAZI_PIN"; do
   key=${pair%%:*}; val=${pair#*:}
   if [ -n "$val" ]; then
     echo "$val" | grep -qE '^[0-9.]+$' \
@@ -48,6 +49,7 @@ for f in scripts/image/*.sh; do
   sed -e "s/__DOCKER_PIN__/$DOCKER_PIN/g" \
       -e "s/__LAZYGIT_VERSION__/$LAZYGIT_PIN/g" \
       -e "s/__LAZYDOCKER_VERSION__/$LAZYDOCKER_PIN/g" \
+      -e "s/__YAZI_VERSION__/$YAZI_PIN/g" \
       -e "s/__NODE_MAJOR__/$NODE_MAJOR/g" \
       "$f" > "$TMP/install/$(basename "$f")"
 done

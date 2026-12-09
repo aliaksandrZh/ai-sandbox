@@ -4,7 +4,7 @@ Every Sandbox VM boots from one Base image (`sandbox-base`: Ubuntu 24.04 with
 docker-ce, Node.js 26 (system-wide, straight from the NodeSource repo — no nvm:
 nvm is per-user and a login-shell artifact, which made image-build checks
 fragile; a user who wants a private toolchain installs nvm inside their VM),
-git, htop, and the unprivileged **VM user** `azh` with passwordless sudo and
+git, htop, nano, yazi, and the unprivileged **VM user** `azh` with passwordless sudo and
 Docker group rights — all baked). We decided to build it the
 way ai-worker-01 builds `azh-run-base` (its ADR-0010): launch a stock
 `images:ubuntu/24.04` build VM, run the install script inside it over the network,

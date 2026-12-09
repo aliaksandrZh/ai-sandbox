@@ -40,7 +40,7 @@ _Avoid_: shared folder, bind mount (informal), staging copy
 
 **Base image**:
 The VM image every Sandbox VM boots from: Ubuntu LTS with Docker (its own daemon),
-Node.js, and the Pi launcher preinstalled. Built deliberately and rarely.
+Node.js, nano, yazi, and the Pi launcher preinstalled. Built deliberately and rarely.
 _Avoid_: golden image (informal), template
 
 **Provision**:

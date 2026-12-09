@@ -15,7 +15,8 @@
     "docker_ce_version": null,
     "node_major_version": 26,
     "lazygit_version": null,
-    "lazydocker_version": null
+    "lazydocker_version": null,
+    "yazi_version": null
   },
   "vms": {
     "azh": {
