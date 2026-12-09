@@ -84,7 +84,7 @@ scripts/wall-remove.sh     # back to the stock bridge
 | script | does |
 |---|---|
 | `image-build.sh` | builds the Base image via a throwaway build VM |
-| `vm-new.sh` | provisions a VM from its `config.json` declaration |
+| `vm-new.sh` | provisions a VM from its `config.json` declaration (also generates the VM's SSH identity — take the printed public key and add it where needed) |
 | `vm-start.sh` / `vm-stop.sh` | start / stop |
 | `vm-ssh.sh` | SSH in as the VM user |
 | `vm-mount.sh` | attach a readonly mount to an existing VM (`--save` records it) |

@@ -10,7 +10,7 @@ echo "» base packages"
 apt-get update -qq
 apt-get install -y -qq ca-certificates curl git openssh-server htop
 
-for step in docker.sh user.sh zsh.sh nodejs.sh lazygit.sh lazydocker.sh gh.sh gitconfig.sh pi.sh; do
+for step in docker.sh user.sh zsh.sh ssh.sh nodejs.sh lazygit.sh lazydocker.sh gh.sh gitconfig.sh pi.sh; do
   echo "» ${step%.sh}"
   bash "./$step"
 done
@@ -24,3 +24,6 @@ gh --version
 git --version
 [ "$(id -u azh)" = 1000 ] || { echo "azh must own uid 1000 (virtiofs mount ownership)" >&2; exit 1; }
 sudo -u azh sudo -n true
+systemctl is-enabled --quiet ssh
+sudo -u azh env "XDG_RUNTIME_DIR=/run/user/$(id -u azh)" \
+  systemctl --user is-active --quiet ssh-agent.socket
