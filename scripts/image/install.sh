@@ -10,7 +10,7 @@ echo "» base packages"
 apt-get update -qq
 apt-get install -y -qq ca-certificates curl git openssh-server htop
 
-for step in docker.sh user.sh nodejs.sh pi.sh; do
+for step in docker.sh user.sh zsh.sh nodejs.sh pi.sh; do
   echo "» ${step%.sh}"
   bash "./$step"
 done
