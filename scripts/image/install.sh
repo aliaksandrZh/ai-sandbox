@@ -10,7 +10,7 @@ echo "» base packages"
 apt-get update -qq
 apt-get install -y -qq ca-certificates curl git openssh-server htop
 
-for step in docker.sh user.sh zsh.sh nodejs.sh pi.sh; do
+for step in docker.sh user.sh zsh.sh nodejs.sh lazygit.sh lazydocker.sh pi.sh; do
   echo "» ${step%.sh}"
   bash "./$step"
 done
@@ -18,6 +18,8 @@ done
 echo "» verifying"
 docker version --format "server {{.Server.Version}}"
 node --version
+lazygit --version
+lazydocker --version
 git --version
 [ "$(id -u azh)" = 1000 ] || { echo "azh must own uid 1000 (virtiofs mount ownership)" >&2; exit 1; }
 sudo -u azh sudo -n true

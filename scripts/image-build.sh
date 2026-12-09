@@ -17,14 +17,26 @@ source scripts/cfg.env 2>/dev/null || true
 BUILD_VM=sandbox-image-build
 ALIAS="$(python3 scripts/cfg.py get defaults.image sandbox-base)"
 DOCKER_PIN="$(python3 scripts/cfg.py get build.docker_ce_version '')"
+LAZYGIT_PIN="$(python3 scripts/cfg.py get build.lazygit_version '')"
+NODE_MAJOR="$(python3 scripts/cfg.py get build.node_major_version 26)"
+LAZYDOCKER_PIN="$(python3 scripts/cfg.py get build.lazydocker_version '')"
 
 require_incus
 
-# The pin, if set, must look like an apt version (never a shell fragment).
+# A pin, if set, must look like a version (never a shell fragment).
 if [ -n "$DOCKER_PIN" ]; then
   echo "$DOCKER_PIN" | grep -qE '^[0-9A-Za-z.+~:-]+$' \
     || die "build.docker_ce_version ('$DOCKER_PIN') contains characters an apt version cannot"
 fi
+for pair in "lazygit_version:$LAZYGIT_PIN" "lazydocker_version:$LAZYDOCKER_PIN"; do
+  key=${pair%%:*}; val=${pair#*:}
+  if [ -n "$val" ]; then
+    echo "$val" | grep -qE '^[0-9.]+$' \
+      || die "build.$key ('$val') must be a plain version like 0.54.2"
+  fi
+done
+echo "$NODE_MAJOR" | grep -qE '^[0-9]+$' \
+  || die "build.node_major_version ('$NODE_MAJOR') must be a number (the NodeSource major branch)"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -33,7 +45,11 @@ trap 'rm -rf "$TMP"' EXIT
 # scripts never carry config values.
 mkdir "$TMP/install"
 for f in scripts/image/*.sh; do
-  sed -e "s/__DOCKER_PIN__/$DOCKER_PIN/g" "$f" > "$TMP/install/$(basename "$f")"
+  sed -e "s/__DOCKER_PIN__/$DOCKER_PIN/g" \
+      -e "s/__LAZYGIT_VERSION__/$LAZYGIT_PIN/g" \
+      -e "s/__LAZYDOCKER_VERSION__/$LAZYDOCKER_PIN/g" \
+      -e "s/__NODE_MAJOR__/$NODE_MAJOR/g" \
+      "$f" > "$TMP/install/$(basename "$f")"
 done
 
 incus delete "$BUILD_VM" --force 2>/dev/null || true
