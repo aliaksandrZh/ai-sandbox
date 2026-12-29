@@ -60,9 +60,13 @@ jobs:
       # The build VM hands uid 1000 to azh (user.sh deletes the stock cloud
       # image's `ubuntu` user, uid 1000 — the virtiofs mount contract).
       # A stock runner image has other users; free the uid first, exactly
-      # like user.sh would.
-      - name: free uid 1000
+      # like user.sh would. The runner's /etc/skel also carries .bash_profile
+      # (an nvm hook) — with it, bash login shells skip ~/.profile entirely
+      # and the baked PATH exports never run; the stock cloud image's skel
+      # has no .bash_profile, so drop the divergence at the source.
+      - name: normalize the runner to the cloud image
         run: |
+          sudo rm -f /etc/skel/.bash_profile /etc/skel/.bash_login
           OWNER=$(id -nu 1000 2>/dev/null || true)
           echo "uid 1000 belongs to: ${OWNER:-nobody}"
           if [ -n "$OWNER" ]; then
