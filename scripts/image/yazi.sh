@@ -13,8 +13,11 @@ case "$(dpkg --print-architecture)" in
 esac
 
 if [ -z "$VERSION" ]; then
-  VERSION=$(curl -fsSL https://api.github.com/repos/sxyazi/yazi/releases/latest \
-    | grep -oP '"tag_name":\s*"v\K[0-9.]+')
+  # releases/latest redirects to /releases/tag/vX.Y.Z — the tag without
+  # touching the GitHub API (rate-limited on CI runners).
+  VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+    https://github.com/sxyazi/yazi/releases/latest \
+    | grep -oP 'tag/v\K[0-9.]+')
 fi
 
 TMP=$(mktemp -d)
