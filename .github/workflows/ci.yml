@@ -102,3 +102,16 @@ jobs:
           sudo rm -rf /opt/install
           sudo cp -r "$RUNNER_TEMP/install" /opt/install
           sudo env DEBIAN_FRONTEND=noninteractive bash /opt/install/install.sh
+
+      # Ground truth when a step fails: the home dir, the baked shell files
+      # and what a login shell under azh actually sees.
+      - name: diagnostics
+        if: failure()
+        run: |
+          sudo ls -la /home/azh || true
+          for f in .profile .bash_profile .bashrc .zshenv; do
+            echo "===== /home/azh/$f ====="
+            sudo cat "/home/azh/$f" 2>/dev/null || true
+          done
+          echo "===== bash -l PATH under azh ====="
+          sudo -u azh env HOME=/home/azh bash -lc 'echo "$PATH"; command -v pi || true' || true
