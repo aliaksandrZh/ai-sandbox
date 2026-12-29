@@ -57,6 +57,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The build VM hands uid 1000 to azh (user.sh deletes the stock cloud
+      # image's `ubuntu` user, uid 1000 — the virtiofs mount contract).
+      # A stock runner image has other users; free the uid first, exactly
+      # like user.sh would.
+      - name: free uid 1000
+        run: |
+          OWNER=$(id -nu 1000 2>/dev/null || true)
+          echo "uid 1000 belongs to: ${OWNER:-nobody}"
+          if [ -n "$OWNER" ]; then
+            if [ "$OWNER" = "$(id -nu)" ]; then
+              echo "::error::uid 1000 is taken by the session user ($OWNER) — cannot hand it to azh"
+              exit 1
+            fi
+            sudo pkill -u "$OWNER" || true
+            sudo userdel -r "$OWNER" || sudo userdel "$OWNER"
+          fi
+
       - name: render the install scripts
         run: |
           DOCKER_PIN="$(python3 scripts/cfg.py get build.docker_ce_version '')"
