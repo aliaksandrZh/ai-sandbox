@@ -5,6 +5,8 @@
 # use `sudo -u azh …`.
 set -euo pipefail
 
+# The function is invoked locally; only its body goes through sudo.
+# shellcheck disable=SC2032,SC2033
 azh() { sudo -u azh env HOME=/home/azh bash -lc "$*"; }
 
 azh 'setsid sh -c "curl -fsSL https://pi.dev/install.sh | sh" </dev/null'
@@ -14,6 +16,7 @@ azh pi install npm:modern-web-guidance
 azh pi install npm:pi-subagents
 azh pi install npm:pi-web-access
 azh pi install npm:pi-playwright
+azh pi install npm:pi-hermes-memory
 
 azh 'npx -y playwright install chromium </dev/null'
 
