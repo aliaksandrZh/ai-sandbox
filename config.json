@@ -14,6 +14,7 @@
   "build": {
     "docker_ce_version": null,
     "node_major_version": 26,
+    "pnpm_version": null,
     "lazygit_version": null,
     "lazydocker_version": null,
     "yazi_version": null

@@ -1,0 +1,80 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fast gate: syntax, shellcheck, config.json and the placeholder render
+  # (the same sed pipeline image-build.sh runs, with the repo's own pins).
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: bash -n
+        run: |
+          for f in scripts/*.sh scripts/image/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: shellcheck (warning and up)
+        run: shellcheck --severity=warning scripts/*.sh scripts/image/*.sh
+
+      - name: config.json and render
+        run: |
+          python3 -m json.tool config.json > /dev/null
+          DOCKER_PIN="$(python3 scripts/cfg.py get build.docker_ce_version '')"
+          LAZYGIT_PIN="$(python3 scripts/cfg.py get build.lazygit_version '')"
+          LAZYDOCKER_PIN="$(python3 scripts/cfg.py get build.lazydocker_version '')"
+          YAZI_PIN="$(python3 scripts/cfg.py get build.yazi_version '')"
+          PNPM_PIN="$(python3 scripts/cfg.py get build.pnpm_version '')"
+          NODE_MAJOR="$(python3 scripts/cfg.py get build.node_major_version 26)"
+          TMP=$(mktemp -d)
+          for f in scripts/image/*.sh; do
+            sed -e "s/__DOCKER_PIN__/$DOCKER_PIN/g" \
+                -e "s/__LAZYGIT_VERSION__/$LAZYGIT_PIN/g" \
+                -e "s/__LAZYDOCKER_VERSION__/$LAZYDOCKER_PIN/g" \
+                -e "s/__YAZI_VERSION__/$YAZI_PIN/g" \
+                -e "s/__PNPM_VERSION__/$PNPM_PIN/g" \
+                -e "s/__NODE_MAJOR__/$NODE_MAJOR/g" \
+                "$f" > "$TMP/$(basename "$f")"
+          done
+          # a placeholder surviving the render means image-build.sh is out of
+          # sync with the scripts it renders
+          ! grep -rEn '__[A-Z_]+__' "$TMP"
+
+  # The real chain: the same per-dependency scripts, orchestrated by the same
+  # install.sh, run on a stock runner the way install.sh runs inside the build
+  # VM (ADR-0003) — including install.sh's own verification block.
+  chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: render the install scripts
+        run: |
+          DOCKER_PIN="$(python3 scripts/cfg.py get build.docker_ce_version '')"
+          LAZYGIT_PIN="$(python3 scripts/cfg.py get build.lazygit_version '')"
+          LAZYDOCKER_PIN="$(python3 scripts/cfg.py get build.lazydocker_version '')"
+          YAZI_PIN="$(python3 scripts/cfg.py get build.yazi_version '')"
+          PNPM_PIN="$(python3 scripts/cfg.py get build.pnpm_version '')"
+          NODE_MAJOR="$(python3 scripts/cfg.py get build.node_major_version 26)"
+          mkdir -p "$RUNNER_TEMP/install"
+          for f in scripts/image/*.sh; do
+            sed -e "s/__DOCKER_PIN__/$DOCKER_PIN/g" \
+                -e "s/__LAZYGIT_VERSION__/$LAZYGIT_PIN/g" \
+                -e "s/__LAZYDOCKER_VERSION__/$LAZYDOCKER_PIN/g" \
+                -e "s/__YAZI_VERSION__/$YAZI_PIN/g" \
+                -e "s/__PNPM_VERSION__/$PNPM_PIN/g" \
+                -e "s/__NODE_MAJOR__/$NODE_MAJOR/g" \
+                "$f" > "$RUNNER_TEMP/install/$(basename "$f")"
+          done
+
+      - name: run the install chain
+        run: sudo env DEBIAN_FRONTEND=noninteractive bash "$RUNNER_TEMP/install/install.sh"

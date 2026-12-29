@@ -34,5 +34,12 @@ alias configpi="nano ~/.pi"
 alias reload="zsh"
 
 export PATH="/home/azh/.local/bin:/home/azh/.pi/agent/bin:$PATH"
+
+# pnpm (installed by pnpm.sh into $PNPM_HOME; shims land in $PNPM_HOME/bin)
+export PNPM_HOME="$HOME/.local/share/pnpm"
+case ":$PATH:" in
+  ":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
 EOF
 chown azh:azh "$AZH_HOME/.zshrc"

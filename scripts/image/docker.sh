@@ -10,6 +10,9 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.
 apt-get update -qq
 
 SPECS="docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin"
+# __DOCKER_PIN__ is a placeholder rendered to '' or a quoted pin by
+# image-build.sh before this script ever runs.
+# shellcheck disable=SC2157
 if [ -n "__DOCKER_PIN__" ]; then
   SPECS="${SPECS//docker-ce/docker-ce=__DOCKER_PIN__}"
   SPECS="${SPECS//docker-ce-cli/docker-ce-cli=__DOCKER_PIN__}"

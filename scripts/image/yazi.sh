@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # yazi — pinned GitHub release from build.yazi_version ('' = latest).
 # yazi publishes no checksums.txt — the pin is the reproducibility mechanism
 # (an unpinned build takes whatever the latest release ships at build time).
