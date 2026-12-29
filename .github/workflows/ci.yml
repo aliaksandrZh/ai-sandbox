@@ -76,5 +76,12 @@ jobs:
                 "$f" > "$RUNNER_TEMP/install/$(basename "$f")"
           done
 
+      # /opt/install — the exact location install.sh runs from inside the
+      # build VM (image-build.sh pushes it there). Running it from a runner
+      # path (owned by the `runner` user) breaks the git clones executed as
+      # azh: "fatal: Invalid path '/home/runner/work': Permission denied".
       - name: run the install chain
-        run: sudo env DEBIAN_FRONTEND=noninteractive bash "$RUNNER_TEMP/install/install.sh"
+        run: |
+          sudo rm -rf /opt/install
+          sudo cp -r "$RUNNER_TEMP/install" /opt/install
+          sudo env DEBIAN_FRONTEND=noninteractive bash /opt/install/install.sh
